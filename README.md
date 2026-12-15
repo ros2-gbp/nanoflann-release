@@ -12,7 +12,6 @@
 | ---    | ---       | ---            | ---            |
 | ROS 2 Humble (u22.04) | [![Build Status](https://build.ros2.org/job/Hdev__nanoflann_vendor__ubuntu_jammy_amd64/badge/icon)](https://build.ros2.org/job/Hdev__nanoflann_vendor__ubuntu_jammy_amd64/) | [![Build Status](https://build.ros2.org/job/Hbin_uJ64__nanoflann_vendor__ubuntu_jammy_amd64__binary/badge/icon)](https://build.ros2.org/job/Hbin_uJ64__nanoflann_vendor__ubuntu_jammy_amd64__binary/)  <br/> [![Build Status](https://build.ros2.org/job/Hbin_ujv8_uJv8__nanoflann_vendor__ubuntu_jammy_arm64__binary/badge/icon)](https://build.ros2.org/job/Hbin_ujv8_uJv8__nanoflann_vendor__ubuntu_jammy_arm64__binary/) | [![Version](https://img.shields.io/ros/v/humble/nanoflann_vendor)](https://index.ros.org/?search_packages=true&pkgs=nanoflann_vendor) |
 | ROS 2 Jazzy (u24.04) | [![Build Status](https://build.ros2.org/job/Jdev__nanoflann_vendor__ubuntu_noble_amd64/badge/icon)](https://build.ros2.org/job/Jdev__nanoflann_vendor__ubuntu_noble_amd64/) | [![Build Status](https://build.ros2.org/job/Jbin_uN64__nanoflann_vendor__ubuntu_noble_amd64__binary/badge/icon)](https://build.ros2.org/job/Jbin_uN64__nanoflann_vendor__ubuntu_noble_amd64__binary/) <br/> [![Build Status](https://build.ros2.org/job/Jbin_unv8_uNv8__nanoflann_vendor__ubuntu_noble_arm64__binary/badge/icon)](https://build.ros2.org/job/Jbin_unv8_uNv8__nanoflann_vendor__ubuntu_noble_arm64__binary/) | [![Version](https://img.shields.io/ros/v/jazzy/nanoflann_vendor)](https://index.ros.org/?search_packages=true&pkgs=nanoflann_vendor) |
-| ROS 2 Kilted (u24.04) | [![Build Status](https://build.ros2.org/job/Kdev__nanoflann_vendor__ubuntu_noble_amd64/badge/icon)](https://build.ros2.org/job/Kdev__nanoflann_vendor__ubuntu_noble_amd64/) | [![Build Status](https://build.ros2.org/job/Kbin_uN64__nanoflann_vendor__ubuntu_noble_amd64__binary/badge/icon)](https://build.ros2.org/job/Kbin_uN64__nanoflann_vendor__ubuntu_noble_amd64__binary/) <br/> [![Build Status](https://build.ros2.org/job/Kbin_unv8_uNv8__nanoflann_vendor__ubuntu_noble_arm64__binary/badge/icon)](https://build.ros2.org/job/Kbin_unv8_uNv8__nanoflann_vendor__ubuntu_noble_arm64__binary/) | [![Version](https://img.shields.io/ros/v/kilted/nanoflann_vendor)](https://index.ros.org/?search_packages=true&pkgs=nanoflann_vendor) |
 | ROS 2 Lyrical (u26.04) | [![Build Status](https://build.ros2.org/job/Ldev__nanoflann_vendor__ubuntu_resolute_amd64/badge/icon)](https://build.ros2.org/job/Ldev__nanoflann_vendor__ubuntu_resolute_amd64/) | [![Build Status](https://build.ros2.org/job/Lbin_uR64__nanoflann_vendor__ubuntu_resolute_amd64__binary/badge/icon)](https://build.ros2.org/job/Lbin_uR64__nanoflann_vendor__ubuntu_resolute_amd64__binary/) <br/> [![Build Status](https://build.ros2.org/job/Lbin_armv8_uRv8__nanoflann_vendor__ubuntu_resolute_arm64__binary/badge/icon)](https://build.ros2.org/job/Lbin_armv8_uRv8__nanoflann_vendor__ubuntu_resolute_arm64__binary/) | [![Version](https://img.shields.io/ros/v/lyrical/nanoflann_vendor)](https://index.ros.org/?search_packages=true&pkgs=nanoflann_vendor) |
 | ROS 2 Rolling (u26.04) | [![Build Status](https://build.ros2.org/job/Rdev__nanoflann_vendor__ubuntu_resolute_amd64/badge/icon)](https://build.ros2.org/job/Rdev__nanoflann_vendor__ubuntu_resolute_amd64/) | [![Build Status](https://build.ros2.org/job/Rbin_uR64__nanoflann_vendor__ubuntu_resolute_amd64__binary/badge/icon)](https://build.ros2.org/job/Rbin_uR64__nanoflann_vendor__ubuntu_resolute_amd64__binary/) <br/> [![Build Status](https://build.ros2.org/job/Rbin_unv8_uRv8__nanoflann_vendor__ubuntu_resolute_arm64__binary/badge/icon)](https://build.ros2.org/job/Rbin_unv8_uRv8__nanoflann_vendor__ubuntu_resolute_arm64__binary/) |  [![Version](https://img.shields.io/ros/v/rolling/nanoflann_vendor)](https://index.ros.org/?search_packages=true&pkgs=nanoflann_vendor) |
 
@@ -173,6 +172,7 @@ Refer to the examples below or to the C++ API of [nanoflann::KDTreeSingleIndexAd
       * `L1` (Manhattan)
       * `L2` (**squared** Euclidean norm, favoring SSE2 optimization).
       * `L2_Simple` (**squared** Euclidean norm, for low-dimensionality data sets like point clouds).
+      * `Linf` (Chebyshev / L-infinity norm, `max_i |a_i - b_i|`; distances and search radii are plain, not squared).
     * `SO(2)` / `SO(3)` rotational groups and other non-Euclidean spaces are now
       handled exactly by the compile-time product-manifold metrics below. (The
       legacy `metric_SO2` / `metric_SO3` adaptors were removed in 2.0: they kept
@@ -185,9 +185,10 @@ Refer to the examples below or to the C++ API of [nanoflann::KDTreeSingleIndexAd
       (3D directions / bearings), and arbitrary `Product<...>` (e.g.
       `Product<Rn<3>, S2>` for oriented points). Use the synthesized
       `nanoflann::Manifold_Adaptor<Space, T, Dataset>` (or `metric_Manifold<Space>`)
-      as the distance type. Supported by both the static `KDTreeSingleIndexAdaptor`
-      and the incremental `KDTreeSingleIndexIncrementalAdaptor` (and its MT
-      wrapper). See `examples/manifold_se3_example.cpp`,
+      as the distance type. Supported by the static `KDTreeSingleIndexAdaptor`,
+      the dynamic `KDTreeSingleIndexDynamicAdaptor`, and the incremental
+      `KDTreeSingleIndexIncrementalAdaptor` (and its MT wrapper). See
+      `examples/manifold_se3_example.cpp`,
       `examples/manifold_s2_example.cpp`, and
       `examples/manifold_se3_incremental_example.cpp`. Opt out with
       `NANOFLANN_NO_MANIFOLDS`.
@@ -196,7 +197,7 @@ Refer to the examples below or to the C++ API of [nanoflann::KDTreeSingleIndexAd
 
 ### 1.6. What can't *nanoflann* do?
 
-  * Use other distance metrics apart from L1, L2, and the compile-time product
+  * Use other distance metrics apart from L1, L2, L-infinity, and the compile-time product
     manifolds (R^n, SO(2), SO(3), SE(2), SE(3), S^N, tori, and products).
   * Only the C++ interface exists: there is no support for C, MATLAB or Python.
   * There is no automatic algorithm configuration (as described in the original Muja & Lowe's paper).
